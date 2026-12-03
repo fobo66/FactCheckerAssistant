@@ -1,6 +1,7 @@
 # FactCheckerAssistant
 
 [![Android CI](https://github.com/fobo66/FactCheckerAssistant/actions/workflows/main.yml/badge.svg)](https://github.com/fobo66/FactCheckerAssistant/actions/workflows/main.yml)
+[![Russian Warship Go Fuck Yourself](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/RussianWarship.svg)](https://stand-with-ukraine.pp.ua)
 
 Android App to help you check claims from the internet. Currently in active development
 
