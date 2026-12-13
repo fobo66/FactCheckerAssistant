@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -61,13 +62,17 @@ fun MarkdownListItems(
             bottom = if (listBlock.parent is Document) 8.dp else 0.dp
         )
     ) {
-        var listItem = listBlock.firstChild
+        var listItem by remember(listBlock) {
+            mutableStateOf(listBlock.firstChild)
+        }
         while (listItem != null) {
-            var child = listItem.firstChild
+            var child by remember(listItem) {
+                mutableStateOf(listItem.firstChild)
+            }
             while (child != null) {
                 when (child) {
-                    is BulletList -> MarkdownBulletList(child)
-                    is OrderedList -> MarkdownOrderedList(child)
+                    is BulletList -> MarkdownBulletList(child as BulletList)
+                    is OrderedList -> MarkdownOrderedList(child as OrderedList)
                     else -> item(child)
                 }
                 child = child.next

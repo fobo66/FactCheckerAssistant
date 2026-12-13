@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -49,18 +53,32 @@ internal fun MarkdownDocument(document: Document, modifier: Modifier = Modifier)
 
 @Composable
 fun MarkdownBlockChildren(parent: Node, modifier: Modifier = Modifier) {
-    var child = parent.firstChild
+    var child by remember(parent) {
+        mutableStateOf(parent.firstChild)
+    }
     while (child != null) {
         when (child) {
-            is BlockQuote -> MarkdownBlockQuote(child, modifier)
+            is BlockQuote -> MarkdownBlockQuote(child as BlockQuote, modifier)
+
             is ThematicBreak -> MarkdownThematicBreak(modifier)
-            is Heading -> MarkdownHeading(child, modifier)
-            is Paragraph -> MarkdownParagraph(child, modifier)
-            is FencedCodeBlock -> MarkdownFencedCodeBlock(child, modifier)
-            is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child, modifier)
-            is Image -> MarkdownImage(child.destination, child.title, modifier)
-            is BulletList -> MarkdownBulletList(child, modifier)
-            is OrderedList -> MarkdownOrderedList(child, modifier)
+
+            is Heading -> MarkdownHeading(child as Heading, modifier)
+
+            is Paragraph -> MarkdownParagraph(child as Paragraph, modifier)
+
+            is FencedCodeBlock -> MarkdownFencedCodeBlock(child as FencedCodeBlock, modifier)
+
+            is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child as IndentedCodeBlock, modifier)
+
+            is Image -> MarkdownImage(
+                (child as Image).destination,
+                (child as Image).title,
+                modifier
+            )
+
+            is BulletList -> MarkdownBulletList(child as BulletList, modifier)
+
+            is OrderedList -> MarkdownOrderedList(child as OrderedList, modifier)
         }
         child = child.next
     }

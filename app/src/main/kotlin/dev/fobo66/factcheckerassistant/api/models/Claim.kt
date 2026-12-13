@@ -4,7 +4,6 @@ import android.os.Parcelable
 import androidx.compose.runtime.Immutable
 import dev.fobo66.factcheckerassistant.util.InstantParceler
 import dev.fobo66.factcheckerassistant.util.InstantSerializer
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.TypeParceler

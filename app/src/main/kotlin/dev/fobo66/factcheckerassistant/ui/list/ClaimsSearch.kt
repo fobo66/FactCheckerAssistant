@@ -98,7 +98,6 @@ fun ClaimsSearch(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ClaimSearchResults(
     claims: LazyPagingItems<Claim>,
@@ -109,7 +108,7 @@ fun ClaimSearchResults(
     Crossfade(claims, label = "searchItems", modifier = modifier) {
         when (it.loadState.refresh) {
             is LoadState.Loading -> {
-                LoadingIndicator(
+                CircularWavyProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
                         .wrapContentWidth(Alignment.CenterHorizontally)

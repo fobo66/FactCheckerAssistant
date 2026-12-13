@@ -63,6 +63,11 @@ kotlin {
     }
 }
 
+detekt {
+    autoCorrect = true
+    buildUponDefaultConfig = true
+}
+
 tasks.withType<Detekt> {
     jvmTarget = "17"
 }
