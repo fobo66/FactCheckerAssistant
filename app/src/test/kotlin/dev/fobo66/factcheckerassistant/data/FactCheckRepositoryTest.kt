@@ -6,11 +6,12 @@ import dev.fobo66.factcheckerassistant.api.models.FactCheckResponse
 import dev.fobo66.factcheckerassistant.util.LocaleProvider
 import dev.fobo66.factcheckerassistant.util.TestLocaleProvider
 import java.io.IOException
-import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+
+private const val DEFAULT_API_DELAY = 100L
 
 class FactCheckRepositoryTest {
     private lateinit var factCheckRepository: FactCheckRepository
@@ -35,7 +36,7 @@ class FactCheckRepositoryTest {
         assertThat(result).isNotNull()
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `Search for query with one result`() = runTest {
         val claim = Claim("test", null, null, listOf())
@@ -67,10 +68,5 @@ class FactCheckRepositoryTest {
         val result = factCheckRepository.search("test", 10).flow.firstOrNull()
         testScheduler.advanceTimeBy(DEFAULT_API_DELAY)
         assertThat(result).isNotNull()
-    }
-
-    companion object {
-        // delay is needed to filter out initial empty list that is emitted by Paging
-        private const val DEFAULT_API_DELAY = 100L
     }
 }
