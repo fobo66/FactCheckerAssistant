@@ -47,28 +47,7 @@ internal fun MarkdownDocument(document: Document, modifier: Modifier = Modifier)
     LazyColumn(modifier = modifier) {
         document.children().forEach { child ->
             item {
-                when (child) {
-                    is BlockQuote -> MarkdownBlockQuote(child)
-
-                    is ThematicBreak -> MarkdownThematicBreak()
-
-                    is Heading -> MarkdownHeading(child)
-
-                    is Paragraph -> MarkdownParagraph(child)
-
-                    is FencedCodeBlock -> MarkdownFencedCodeBlock(child)
-
-                    is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child)
-
-                    is Image -> MarkdownImage(
-                        child.destination,
-                        child.title
-                    )
-
-                    is BulletList -> MarkdownBulletList(child)
-
-                    is OrderedList -> MarkdownOrderedList(child)
-                }
+                MarkdownChild(child)
             }
         }
     }
