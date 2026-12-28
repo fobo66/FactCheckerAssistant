@@ -1,13 +1,9 @@
 package dev.fobo66.composemd
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -46,47 +42,45 @@ internal const val TAG_IMAGE_URL = "TAG_IMAGE_URL"
 
 @Composable
 internal fun MarkdownDocument(document: Document, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        MarkdownBlockChildren(document)
-    }
+    MarkdownBlockChildren(document, modifier)
 }
+
+internal fun Node.children() = generateSequence { firstChild }
 
 @Composable
 fun MarkdownBlockChildren(parent: Node, modifier: Modifier = Modifier) {
-    var child by remember(parent) {
-        mutableStateOf(parent.firstChild)
-    }
-    while (child != null) {
-        when (child) {
-            is BlockQuote -> MarkdownBlockQuote(child as BlockQuote, modifier)
+    LazyColumn(modifier = modifier) {
+        parent.children().forEach { child ->
+            item {
+                when (child) {
+                    is BlockQuote -> MarkdownBlockQuote(child)
 
-            is ThematicBreak -> MarkdownThematicBreak(modifier)
+                    is ThematicBreak -> MarkdownThematicBreak()
 
-            is Heading -> MarkdownHeading(child as Heading, modifier)
+                    is Heading -> MarkdownHeading(child)
 
-            is Paragraph -> MarkdownParagraph(child as Paragraph, modifier)
+                    is Paragraph -> MarkdownParagraph(child)
 
-            is FencedCodeBlock -> MarkdownFencedCodeBlock(child as FencedCodeBlock, modifier)
+                    is FencedCodeBlock -> MarkdownFencedCodeBlock(child)
 
-            is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child as IndentedCodeBlock, modifier)
+                    is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child)
 
-            is Image -> MarkdownImage(
-                (child as Image).destination,
-                (child as Image).title,
-                modifier
-            )
+                    is Image -> MarkdownImage(
+                        child.destination,
+                        child.title
+                    )
 
-            is BulletList -> MarkdownBulletList(child as BulletList, modifier)
+                    is BulletList -> MarkdownBulletList(child)
 
-            is OrderedList -> MarkdownOrderedList(child as OrderedList, modifier)
+                    is OrderedList -> MarkdownOrderedList(child)
+                }
+            }
         }
-        child = child.next
     }
 }
 
 internal fun AnnotatedString.Builder.appendMarkdownChildren(parent: Node, colors: ColorScheme) {
-    var child = parent.firstChild
-    while (child != null) {
+    parent.children().forEach { child ->
         when (child) {
             is Paragraph -> appendMarkdownChildren(child, colors)
 
@@ -141,6 +135,5 @@ internal fun AnnotatedString.Builder.appendMarkdownChildren(parent: Node, colors
                 pop()
             }
         }
-        child = child.next
     }
 }

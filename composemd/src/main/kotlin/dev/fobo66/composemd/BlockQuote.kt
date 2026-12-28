@@ -2,7 +2,6 @@ package dev.fobo66.composemd
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -19,8 +18,6 @@ fun MarkdownBlockQuote(blockQuote: BlockQuote, modifier: Modifier = Modifier) {
                 .width(4.dp)
                 .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
         )
-        Column {
-            MarkdownBlockChildren(parent = blockQuote)
-        }
+        MarkdownBlockChildren(parent = blockQuote)
     }
 }
