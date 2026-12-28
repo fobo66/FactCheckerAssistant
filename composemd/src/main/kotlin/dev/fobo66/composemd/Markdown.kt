@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -41,11 +42,12 @@ internal const val TAG_IMAGE_URL = "TAG_IMAGE_URL"
  */
 
 @Composable
+@NonRestartableComposable
 internal fun MarkdownDocument(document: Document, modifier: Modifier = Modifier) {
     MarkdownBlockChildren(document, modifier)
 }
 
-internal fun Node.children() = generateSequence { firstChild }
+internal fun Node.children() = generateSequence(firstChild) { it.next }
 
 @Composable
 fun MarkdownBlockChildren(parent: Node, modifier: Modifier = Modifier) {

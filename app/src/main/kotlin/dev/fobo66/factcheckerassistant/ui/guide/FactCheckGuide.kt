@@ -22,7 +22,6 @@ fun FactCheckGuide(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
         )
     }
 }
