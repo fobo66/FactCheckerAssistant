@@ -20,7 +20,9 @@ fun MarkdownBlockQuote(blockQuote: BlockQuote, modifier: Modifier = Modifier) {
                 .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
         )
         Column {
-            MarkdownBlockChildren(parent = blockQuote)
+            blockQuote.children().forEach { child ->
+                MarkdownChild(child)
+            }
         }
     }
 }

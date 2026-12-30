@@ -1,13 +1,9 @@
 package dev.fobo66.composemd
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -18,6 +14,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import org.commonmark.node.BlockQuote
 import org.commonmark.node.BulletList
 import org.commonmark.node.Code
@@ -46,47 +44,46 @@ internal const val TAG_IMAGE_URL = "TAG_IMAGE_URL"
 
 @Composable
 internal fun MarkdownDocument(document: Document, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        MarkdownBlockChildren(document)
+    LazyColumn(modifier = modifier) {
+        document.children().forEach { child ->
+            item {
+                MarkdownChild(child)
+            }
+        }
     }
 }
 
+internal fun Node.children() = generateSequence(firstChild) { it.next }
+
 @Composable
-fun MarkdownBlockChildren(parent: Node, modifier: Modifier = Modifier) {
-    var child by remember(parent) {
-        mutableStateOf(parent.firstChild)
-    }
-    while (child != null) {
-        when (child) {
-            is BlockQuote -> MarkdownBlockQuote(child as BlockQuote, modifier)
+fun MarkdownChild(child: Node, modifier: Modifier = Modifier) {
+    when (child) {
+        is BlockQuote -> MarkdownBlockQuote(child, modifier)
 
-            is ThematicBreak -> MarkdownThematicBreak(modifier)
+        is ThematicBreak -> MarkdownThematicBreak(modifier)
 
-            is Heading -> MarkdownHeading(child as Heading, modifier)
+        is Heading -> MarkdownHeading(child, modifier)
 
-            is Paragraph -> MarkdownParagraph(child as Paragraph, modifier)
+        is Paragraph -> MarkdownParagraph(child, modifier)
 
-            is FencedCodeBlock -> MarkdownFencedCodeBlock(child as FencedCodeBlock, modifier)
+        is FencedCodeBlock -> MarkdownFencedCodeBlock(child, modifier)
 
-            is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child as IndentedCodeBlock, modifier)
+        is IndentedCodeBlock -> MarkdownIndentedCodeBlock(child, modifier)
 
-            is Image -> MarkdownImage(
-                (child as Image).destination,
-                (child as Image).title,
-                modifier
-            )
+        is Image -> MarkdownImage(
+            child.destination,
+            child.title,
+            modifier
+        )
 
-            is BulletList -> MarkdownBulletList(child as BulletList, modifier)
+        is BulletList -> MarkdownBulletList(child, modifier)
 
-            is OrderedList -> MarkdownOrderedList(child as OrderedList, modifier)
-        }
-        child = child.next
+        is OrderedList -> MarkdownOrderedList(child, modifier)
     }
 }
 
 internal fun AnnotatedString.Builder.appendMarkdownChildren(parent: Node, colors: ColorScheme) {
-    var child = parent.firstChild
-    while (child != null) {
+    parent.children().forEach { child ->
         when (child) {
             is Paragraph -> appendMarkdownChildren(child, colors)
 
@@ -99,26 +96,25 @@ internal fun AnnotatedString.Builder.appendMarkdownChildren(parent: Node, colors
                 )
 
             is Emphasis -> {
-                pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
-                appendMarkdownChildren(child, colors)
-                pop()
+                withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+                    appendMarkdownChildren(child, colors)
+                }
             }
 
             is StrongEmphasis -> {
-                pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
-                appendMarkdownChildren(child, colors)
-                pop()
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                    appendMarkdownChildren(child, colors)
+                }
             }
 
             is Code -> {
-                pushStyle(
+                withStyle(
                     TextStyle(
-                        fontFamily =
-                            FontFamily.Monospace
+                        fontFamily = FontFamily.Monospace
                     ).toSpanStyle()
-                )
-                append(child.literal)
-                pop()
+                ) {
+                    append(child.literal)
+                }
             }
 
             is HardLineBreak -> {
@@ -131,16 +127,15 @@ internal fun AnnotatedString.Builder.appendMarkdownChildren(parent: Node, colors
                         colors.primary,
                         textDecoration = TextDecoration.Underline
                     )
-                pushLink(
+                withLink(
                     LinkAnnotation.Url(
                         url = child.destination,
                         styles = TextLinkStyles(style = underline)
                     )
-                )
-                appendMarkdownChildren(child, colors)
-                pop()
+                ) {
+                    appendMarkdownChildren(child, colors)
+                }
             }
         }
-        child = child.next
     }
 }
